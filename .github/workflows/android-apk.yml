@@ -1,0 +1,52 @@
+
+name: Build Pixel Duel Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar herramientas Android
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Instalar Godot 4
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+          export-templates: true
+
+      - name: Descomprimir proyecto
+        run: |
+          unzip -q PixelDuel_Godot4_AndroidBuild.zip -d source
+          mkdir -p build
+
+      - name: Compilar APK
+        run: |
+          godot --headless --path source/PixelDuel_Godot4 --editor --quit
+          godot --headless --path source/PixelDuel_Godot4 --export-debug "Android" build/PixelDuel.apk
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pixel-Duel-Android-APK
+          path: build/PixelDuel.apk
+          if-no-files-found: error
+          retention-days: 14
+          
