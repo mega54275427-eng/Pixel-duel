@@ -1,4 +1,5 @@
 
+
 name: Build Pixel Duel Android APK
 
 on:
@@ -9,6 +10,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Descargar proyecto
         uses: actions/checkout@v4
@@ -23,14 +25,15 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Instalar herramientas Android
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
 
       - name: Instalar Godot 4
         uses: chickensoft-games/setup-godot@v2
         with:
           version: 4.4.1
           use-dotnet: false
-          export-templates: true
+          include-templates: true
 
       - name: Descomprimir proyecto
         run: |
